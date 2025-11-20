@@ -1,10 +1,13 @@
-'use client';
+// src/components/Testimonials.tsx
+"use client";
 
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
+import { gsap, ScrollTrigger } from '@/lib/gsap'; 
 
+// --- DUMMY DATA STRUCTURE (Based on previous input) ---
+// ... (testimonialData remains the same) ...
 const testimonialData = [
   {
     title: 'Services Provided',
@@ -31,32 +34,66 @@ const testimonialData = [
     ctaLink: '/innovation',
   },
 ];
+// -----------------------------------------------------
 
 const Testimonials = () => {
-  const sectionVariants = {
-    hidden: { opacity: 0, y: 50 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: 'easeOut',
-      },
-    },
-  };
+  const sectionRefs = useRef<(HTMLDivElement | null)[]>([]);
+  // NEW: Ref array for images to apply the parallax effect
+  const imageRefs = useRef<(HTMLDivElement | null)[]>([]); 
+
+  useEffect(() => {
+    sectionRefs.current.forEach((section, index) => {
+      if (section) {
+        const imageWrapper = imageRefs.current[index];
+
+        // 1. SCROLL REVEAL (Text/Section Fade-in)
+        gsap.fromTo(section, 
+          { y: 50, opacity: 0, delay: index * 0.1 }, 
+          { 
+            y: 0, 
+            opacity: 1, 
+            duration: 0.8, 
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: section,
+              start: "top 85%", // Adjusted start for smoother sequence
+              toggleActions: "play none none none",
+              once: true, 
+            }
+          }
+        );
+
+        // 2. IMAGE PARALLAX (Subtle, independent motion)
+        if (imageWrapper) {
+            gsap.to(imageWrapper, {
+                // Move the image wrapper slightly slower than the scroll
+                y: -50, 
+                ease: "none",
+                scrollTrigger: {
+                    trigger: section,
+                    start: "top bottom", // Start movement when section enters
+                    end: "bottom top", // End movement when section exits
+                    scrub: 0.5, // Smooth, gentle scrubbing
+                }
+            });
+        }
+      }
+    });
+
+    return () => {
+      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+    };
+  }, []);
 
   return (
     <section className="bg-white py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="flex flex-col space-y-20">
           {testimonialData.map((item, index) => (
-            <motion.div
+            <div
               key={index}
+              ref={el => sectionRefs.current[index] = el}
               className="grid grid-cols-1 items-center gap-12 md:grid-cols-2 lg:gap-16"
-              variants={sectionVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.3 }}
             >
               {/* Text Content */}
               <div className={`flex flex-col justify-center ${index % 2 !== 0 ? 'md:order-last' : ''}`}>
@@ -82,7 +119,10 @@ const Testimonials = () => {
 
               {/* Image Content */}
               <div className="flex items-center justify-center">
-                <div className="w-full">
+                <div 
+                  className="w-full"
+                  ref={el => imageRefs.current[index] = el} // NEW: Assign ref to image wrapper for parallax
+                >
                   <Image
                     src={item.image}
                     alt={item.title}
@@ -92,7 +132,7 @@ const Testimonials = () => {
                   />
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

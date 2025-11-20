@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export const Header = () => {
   return (
-    <header className="bg-white shadow-sm">
+    <header className="bg-white shadow-lg sticky top-0 z-50">
       <div className="container mx-auto flex flex-col items-center justify-between space-y-4 px-4 py-4 md:flex-row md:space-y-0">
         {/* Left side: Logo and text "KUDZU" */}
         <div className="flex items-center">

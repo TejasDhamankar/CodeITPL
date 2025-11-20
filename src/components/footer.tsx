@@ -98,7 +98,7 @@ const Footer = () => {
             </ul>
           </div>
         </div>
-
+    
         {/* Section 3: Copyright and Social Icons */}
         <div className="flex flex-col-reverse items-center justify-between pt-12 sm:flex-row">
           <p className="mt-6 text-sm text-gray-600 sm:mt-0">

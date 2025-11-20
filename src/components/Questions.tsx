@@ -1,8 +1,12 @@
+// src/components/Questions.tsx
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
+import { gsap, ScrollTrigger } from '@/lib/gsap'; // NEW: Import GSAP/ScrollTrigger
+
+// ... (faqData and AccordionItem components remain the same) ...
 
 const faqData = [
   {
@@ -73,21 +77,71 @@ const AccordionItem = ({
 };
 
 const Questions = () => {
-  // Default: Q1 open
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  // NEW: Refs for the title and the container
+  const titleRef = useRef<HTMLHeadingElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   const handleItemClick = (index: number) => {
-    // If the clicked item is already open, close it. Otherwise, open the new one.
     setOpenIndex(openIndex === index ? null : index);
   };
+
+  // NEW: GSAP Scroll Reveal for the section
+  useEffect(() => {
+    // Reveal Title
+    gsap.fromTo(titleRef.current, 
+      { y: 30, opacity: 0 }, 
+      { 
+        y: 0, 
+        opacity: 1, 
+        duration: 0.7, 
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: titleRef.current,
+          start: "top 85%",
+          toggleActions: "play none none none",
+          once: true,
+        }
+      }
+    );
+
+    // Reveal Accordion Container (staggers after title)
+    gsap.fromTo(containerRef.current, 
+      { y: 50, opacity: 0, scale: 0.98 }, 
+      { 
+        y: 0, 
+        opacity: 1, 
+        scale: 1,
+        duration: 0.9, 
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: titleRef.current,
+          start: "top 85%",
+          toggleActions: "play none none none",
+          once: true,
+        }
+      }
+    );
+    
+    return () => {
+      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+    };
+  }, []);
+
 
   return (
     <section className="w-full bg-white py-20">
       <div className="mx-auto max-w-[1100px] px-4">
-        <h2 className="mb-12 text-center text-4xl font-extrabold text-gray-800 sm:text-5xl">
+        <h2 
+          ref={titleRef} // NEW: Assign ref to title
+          className="mb-12 text-center text-4xl font-extrabold text-gray-800 sm:text-5xl"
+        >
           Any questions?
         </h2>
-        <div className="overflow-hidden rounded-lg border border-gray-200 shadow-sm">
+        <div 
+          ref={containerRef} // NEW: Assign ref to container
+          className="overflow-hidden rounded-lg border border-gray-200 shadow-xl" // Added shadow-xl for premium look
+        >
           {faqData.map((item, index) => (
             <AccordionItem
               key={index}
